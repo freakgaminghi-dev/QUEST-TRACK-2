@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Reindeer Night</title>
+<title>Santa Lost His Mind</title>
+<meta property="og:image" content="thumbnail.png">
 <link href="https://fonts.googleapis.com/css2?family=Creepster&family=VT323&family=Black+Han+Sans&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
 <style id="ch1style">
   /* ===== found-footage VHS camcorder look ===== */
@@ -15,7 +16,7 @@
   body { overflow: hidden; background: #000; font-family: "VT323", "Nanum Gothic Coding", "Consolas", monospace; user-select: none; color: var(--ink); }
   canvas { display: block; }
   #view { filter: contrast(1.12) saturate(0.75) sepia(0.12); }
-  #vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,0.8) 100%); }
+  #vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.5) 100%); }
   #frost { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1s;
     background: radial-gradient(ellipse at center, transparent 48%, rgba(180,220,255,0.35) 75%, rgba(230,245,255,0.75) 100%);
     box-shadow: inset 0 0 120px rgba(200,235,255,0.6); }
@@ -27,7 +28,7 @@
   #hurt { position: absolute; inset: 0; background: #ff0000; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
   #flashRed { position: absolute; inset: 0; background: #b00000; opacity: 0; pointer-events: none; mix-blend-mode: multiply; }
   #static { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.03; }
-  #scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.14) 0 1px, transparent 1px 3px); }
+  #scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.07) 0 1px, transparent 1px 3px); }
   #roll { position: absolute; left: 0; right: 0; height: 18%; pointer-events: none; background: linear-gradient(transparent, rgba(255,255,255,0.05), transparent); animation: roll 7s linear infinite; }
   @keyframes roll { from { top: -20%; } to { top: 100%; } }
   @keyframes blink { 50% { opacity: 0; } }
@@ -99,10 +100,7 @@
   /* ===== main menu · party · lobby ===== */
   body.inmenu #hud, body.inmenu #clock, body.inmenu #order, body.inmenu #santaState, body.inmenu #shout, body.inmenu #crosshair, body.inmenu #prompt, body.inmenu #carry, body.inmenu #msg, body.inmenu #talk, body.inmenu #play, body.inmenu #batt { visibility: hidden; }
   #overlay.menu { gap: 12px; }
-  body.hasbg #overlay.menu { background-image: linear-gradient(90deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.6) 42%, rgba(0,0,0,0.05) 100%), var(--titlebg); background-size: cover; background-position: center; align-items: flex-start; text-align: left; padding-left: 6vw; }
-  body.hasbg #overlay.menu .cards { max-width: 60vw; }
   .menubtns { display: flex; flex-direction: column; gap: 10px; align-items: center; margin-top: 14px; }
-  body.hasbg .menubtns { align-items: flex-start; }
   #overlay .label { font-size: 22px; letter-spacing: 3px; color: var(--dim); margin-top: 6px; }
   #overlay .hint { font-size: 20px; line-height: 1.25; color: rgba(232,226,214,0.75); max-width: 720px; }
   #overlay .or { font-size: 20px; letter-spacing: 2px; color: var(--dim); margin-top: 8px; }
@@ -121,6 +119,23 @@
   .slot { border: 2px dashed rgba(232,226,214,0.25); padding: 8px 10px; font-size: 22px; color: rgba(232,226,214,0.4); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .slot.on { border-style: solid; color: #fff; background: rgba(255,255,255,0.06); }
   body.ko #overlay .hint { font-size: 17px; } body.ko #overlay .label { font-size: 18px; }
+  #overlay.title { padding: 0; background: #050505; }
+  .cover { position: relative; width: min(100vw, 177.78vh); }
+  .photo { position: relative; }
+  #snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
+  .cover img { display: block; width: 100%; }
+  .cover .menubtns { position: absolute; bottom: 7%; left: 5%; margin: 0;
+    flex-direction: row; align-items: stretch; gap: 1vw; }
+  .cover button { font: bold clamp(12px, 2vmin, 22px) "Courier New", monospace;
+    letter-spacing: .08em; padding: 1em 1.3em; color: #eee; background: #080808db;
+    border: 1px solid #aaa; }
+  .cover #mPlay { background: #dedede; border-color: white; padding-inline: 2em; color: #111; }
+  .cover button:is(:hover,:focus-visible), .cover #mPlay:is(:hover,:focus-visible) { background: #fff; color: #000; outline: 2px solid white; outline-offset: 3px; }
+  body.inmenu :is(#roll,#static,#rec) { display: none; }
+  @media (max-aspect-ratio: 6/5) {
+    .cover .menubtns { position: static; flex-direction: column; margin: 4vh auto; width: min(80%,340px); gap: 12px; }
+    .cover button { font-size: 16px; }
+  }
 </style>
 </head>
 <body>
@@ -158,17 +173,18 @@
 <div id="overlay"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // =====================================================
 //  SANTA LOST HIS MIND: REINDEER NIGHT
 // =====================================================
-const ROOM = 15, EYE = 1.3, MAX_MESS = 20, G = 20;
+const ROOM = 15, EYE = 1.3, MAX_MESS = 30, G = 20;
 const COAL_FUEL = 30;          // fire added per coal
 const COOKIE_COOLDOWN = 60;    // cookie box restocks every 1 minute
 const EAT_TIME = 5;            // seconds Santa spends eating
 const PLAYER_HP = 2;           // reindeer hits you can take
 const REINDEER_HP = 2;         // candy cane hits to beat a reindeer
-const NIGHT_LENGTH = 720;      // seconds from 12 AM to 6 AM — the same clock in both chapters
+const NIGHT_LENGTH = 540;      // seconds from 12 AM to 6 AM — the same clock in both chapters
 const KINDS = {
   present:  { label: "🎁 PRESENT",  goesTo: "a PRESENT CHUTE", css: "#ffd54f" },
   coal:     { label: "⚫ COAL",     goesTo: "the NAUGHTY SACK 😈 or the FIREPLACE 🔥", css: "#ff9100" },
@@ -191,7 +207,7 @@ document.body.prepend(renderer.domElement);
 renderer.domElement.id = "view";
 
 // the room is never really bright any more: dim and dusty even when the fire is on
-const BRIGHT_BG = new THREE.Color(0x140c10), DARK_BG = new THREE.Color(0x000000);
+const BRIGHT_BG = new THREE.Color(0x241820), DARK_BG = new THREE.Color(0x000000);
 const scene = new THREE.Scene();
 scene.background = BRIGHT_BG.clone();
 scene.fog = new THREE.Fog(BRIGHT_BG.clone(), 10, 36);
@@ -1563,7 +1579,31 @@ const staticCv = $("static"), sctx = staticCv.getContext("2d");
 staticCv.width = 320; staticCv.height = 180;
 const sImg = sctx.createImageData(320, 180);
 let staticLevel = 0.03, staticBoost = 0;
+// Keep the cover still. Only the monochrome noise and tracking lines move.
+let nextSnow = 0;
+function drawSnow(canvas, now) {
+  if (now < nextSnow) return;
+  nextSnow = now + 50;
+  const ctx = canvas.getContext("2d");
+  const {width, height} = canvas;
+  const frame = ctx.createImageData(width, height);
+  const pixels = frame.data;
+  const band = Math.floor(now / 21) % height;
+  for (let y = 0; y < height; y++) {
+    const tracking = Math.abs(y - band) < 3 || y === (band + 9) % height;
+    const strength = tracking ? 150 : (y % 2 ? 38 : 25);
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      const v = Math.random() < 0.42 ? 255 : 0;
+      pixels[i] = pixels[i+1] = pixels[i+2] = v;
+      pixels[i+3] = Math.random() * strength;
+    }
+  }
+  ctx.putImageData(frame, 0, 0);
+}
 function updateStatic(dt) {
+  const snow = $("snow");
+  if (menu === "title" && snow) return drawSnow(snow, performance.now());
   let target = 0.03;
   if (state === "play") {
     const kd = Math.hypot(player.pos.x - sackman.obj.position.x, player.pos.z - sackman.obj.position.z);
@@ -2179,7 +2219,7 @@ function showWin() {
 //  🚪 THE BACK DOOR — at 2:00 AM it creaks open. Run through it
 //  to ESCAPE THE TOY FACTORY and win.
 // =====================================================
-const EXIT_TIME = 240;            // 2:00 AM
+const EXIT_TIME = 180;            // 2:00 AM
 const EXIT = { x: -9, z: ROOM - 1.2 };
 let chapter = 1, exitOpen = false;
 const exitDoor = new THREE.Group();
@@ -2816,7 +2856,7 @@ function fireGoesOut() {
 }
 function updateFire(dt) {
   if (!fire.out) {
-    fire.fuel -= (2 + gameTime / 150) * dt;
+    fire.fuel -= (1.2 + gameTime / 300) * dt;
     if (fire.fuel <= 0) fireGoesOut();
   }
   const f = fire.out ? 0 : fire.fuel / 100;
@@ -2960,7 +3000,7 @@ function updateSanta(dt) {
     }
   }
   else if (santa.mode === "dark") {
-    chaseMotion(dx, dz, d, Math.min(6.8, 6 + gameTime / 120), dt);
+    chaseMotion(dx, dz, d, Math.min(5.4, 4.8 + gameTime / 200), dt);
     santa.eyeLight.intensity = 1.6;
     if (Math.random() < dt * 0.3) laugh(0.2);
     if (Math.random() < dt * 0.15) shout(pick(DARK_SHOUTS));
@@ -3004,7 +3044,7 @@ function updateSanta(dt) {
     if (santa.modeT <= 0) setMode("hunt");
   }
   else if (santa.mode === "hunt") {
-    chaseMotion(dx, dz, d, Math.min(7.2, 5.6 + gameTime / 80 + r * 0.6), dt);
+    chaseMotion(dx, dz, d, Math.min(5.8, 4.6 + gameTime / 120 + r * 0.4), dt);
     if (Math.random() < dt * 0.3) laugh(0.2);
     if (santa.modeT <= 0) setMode("chaos");
   }
@@ -3035,7 +3075,7 @@ function updateReindeer(dt) {
   reindeerT -= dt;
   if (reindeerT <= 0) {
     if (reindeer.length < maxReindeer()) spawnReindeer();
-    reindeerT = Math.max(7, 26 - rage() * 12 - gameTime / 25) * (0.7 + Math.random() * 0.6);
+    reindeerT = Math.max(14, 34 - rage() * 12 - gameTime / 25) * (0.7 + Math.random() * 0.6);
   }
   for (const r of reindeer) {
     const p = r.obj.position;
@@ -3052,7 +3092,7 @@ function updateReindeer(dt) {
       r.head.rotation.x = 0.3;
       if (r.t <= 0) { r.state = "chase"; r.obj.rotation.z = 0; }
     } else if (r.state === "chase") {
-      const spd = 4.4 + rage() * 0.8 + Math.min(1, gameTime / 300);
+      const spd = 3.6 + rage() * 0.5 + Math.min(0.6, gameTime / 300);
       p.x += dx / d * spd * dt; p.z += dz / d * spd * dt;
       r.obj.rotation.y = Math.atan2(dx, dz);
       r.head.rotation.x = Math.sin(gameTime * 8) * 0.1;
@@ -3116,7 +3156,7 @@ function updateAtmosphere(dt) {
   lightLevel += ((dark ? 0 : 1) - lightLevel) * Math.min(1, dt * 3);
   scene.background.copy(DARK_BG).lerp(BRIGHT_BG, lightLevel);
   scene.fog.color.copy(scene.background);
-  scene.fog.near = 4 + lightLevel * 6; scene.fog.far = 14 + lightLevel * 22;
+  scene.fog.near = 6 + lightLevel * 10; scene.fog.far = 22 + lightLevel * 30;
 
   const target = hunting ? RED_COLOR : LAMP_COLOR;
   lamps.forEach((l, i) => {
@@ -3128,13 +3168,13 @@ function updateAtmosphere(dt) {
     if (staring && Math.random() < 0.2) inten = 0.05;
     if (santa.mode === "chaos" && r > 0.6 && Math.random() < (r - 0.6) * 0.3) inten = 0.1;
     if (hunting) inten *= 0.85 + Math.sin(gameTime * 10) * 0.15;
-    l.intensity = inten * lightLevel;
+    l.intensity = inten * lightLevel * 1.6;
     l.userData.bulb.material.color.copy(l.color).multiplyScalar(0.05 + 0.95 * lightLevel);
   });
-  hemi.intensity = (hunting ? 0.22 : staring ? 0.3 : 0.45) * lightLevel + 0.03;
-  ambient.intensity = 0.15 * lightLevel + 0.02;
-  lantern.intensity = (1 - lightLevel) * 0.6;
-  flashlight.intensity = 0.8 + (1 - lightLevel) * 1.0;
+  hemi.intensity = (hunting ? 0.5 : staring ? 0.6 : 0.85) * lightLevel + 0.08;
+  ambient.intensity = 0.4 * lightLevel + 0.06;
+  lantern.intensity = (1 - lightLevel) * 1.4;
+  flashlight.intensity = 1.4 + (1 - lightLevel) * 1.4;
 
   // 🪆 the dolls slowly turn their heads to follow you, eyes glowing when he hunts
   dollEyeMat.color.setHex(hunting || dark ? 0xff0000 : staring ? 0x990000 : 0x220000);
@@ -3440,7 +3480,10 @@ addEventListener("keydown", e => {
 // =====================================================
 let menu = "";                       // which menu screen is showing: title | how | play | lobby | ""
 let menuErr = "";
-const HAS_SERVER = (location.protocol === "http:" || location.protocol === "https:") && !/\.github\.io$/i.test(location.hostname);   // the free website has no game server: solo only there
+const HAS_SERVER = (location.protocol === "http:" || location.protocol === "https:") && !/\.github\.io$/i.test(location.hostname);   // served by node server.js (or similar): try its WebSocket first
+const MP_OK = () => HAS_SERVER || typeof Peer !== "undefined";   // otherwise players connect browser-to-browser (PeerJS)
+const PUBLIC_URL = "https://freakgaminghi-dev.github.io/QUEST-TRACK-2/reindeer-night/";
+let prefillCode = (new URLSearchParams(location.search).get("party") || "").replace(/\D/g, "").slice(0, 4);   // invite link: ?party=1234
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function cleanName(s) { return String(s || "").replace(/[<>&"'`\\]/g, "").replace(/\s+/g, " ").trim().slice(0, 14); }
 function savedName() { try { return localStorage.getItem("reindeer-night-name") || ""; } catch (e) { return ""; } }
@@ -3457,29 +3500,21 @@ function readName() {
   return v || "Elf";
 }
 
-// the optional picture behind the menu: put title-bg.jpg (or .png / .webp) next to this file
-(function loadTitleBg() {
-  const names = ["title-bg.webp", "title-bg.jpg", "title-bg.jpeg", "title-bg.png"];
-  (function next(i) {
-    if (i >= names.length) return;
-    const im = new Image();
-    im.onload = () => { document.documentElement.style.setProperty("--titlebg", `url("${names[i]}")`); document.body.classList.add("hasbg"); };
-    im.onerror = () => next(i + 1);
-    im.src = names[i];
-  })(0);
-})();
-
 // ---------- 1. title ----------
 function showTitle() {
   menu = "title";
   overlayFn = () => menuShow(`
-    <h1>${K("Santa Lost His Mind", "미쳐 버린 산타")}</h1>
-    <div class="sub">${K("SANTA'S TOY FACTORY · SURVIVE UNTIL 2 AM, THEN ESCAPE", "산타의 장난감 공장 · 오전 2시까지 버티고 탈출하라")}</div>
+    <section class="cover">
+    <div class="photo">
+      <img src="thumbnail.png" alt="${K("Santa Lost His Mind", "미쳐 버린 산타")}">
+      <canvas id="snow" width="640" height="360" aria-hidden="true"></canvas>
+    </div>
     <div class="menubtns">
       <button id="mPlay" class="big">${K("▶ PLAY", "▶ 플레이")}</button>
-      <button id="mHow" class="ghost">${K("❓ HOW TO PLAY", "❓ 게임 방법")}</button>
+      <button id="mHow" class="ghost">${K("HOW TO PLAY", "게임 방법")}</button>
       <button id="mLang" class="ghost">${K("한국어", "ENGLISH")} [T]</button>
-    </div>`, () => {
+    </div></section>`, () => {
+      $("overlay").classList.add("title");
       $("mPlay").onclick = showPlaySetup;
       $("mHow").onclick = showHow;
       $("mLang").onclick = () => setLang(lang === "en" ? "ko" : "en");
@@ -3493,14 +3528,14 @@ function showHow() {
   overlayFn = () => menuShow(`
     <h1>${K("How to play", "게임 방법")}</h1>
     <div class="cards">${K(
-`<div class="card"><h3>The Factory Floor</h3>🔥 The fire powers the machines.<br>🎁 Presents → <b>chutes</b><br>⚫ Coal → <b>naughty sack</b> or <b>fire</b><br>🧸 Toys → <b>wrapping table</b><br>🔴 Ornaments → <b>tree</b><br>20 things on the floor = buried.</div>
+`<div class="card"><h3>The Factory Floor</h3>🔥 The fire powers the machines.<br>🎁 Presents → <b>chutes</b><br>⚫ Coal → <b>naughty sack</b> or <b>fire</b><br>🧸 Toys → <b>wrapping table</b><br>🔴 Ornaments → <b>tree</b><br>30 things on the floor = buried.</div>
      <div class="card"><h3>Santa</h3>Low fire = crazier Santa.<br>No fire = <b>darkness</b>, and he hunts you.<br>🍪 Throw a cookie (1 per minute) to distract him.<br>Your candy cane does nothing to him.</div>
      <div class="card"><h3>The Reindeer</h3>They burst out of the fireplace and windows.<br><b>2 hits and you're out.</b> 🔔 Bells = one is coming.<br>Head down + pawing = <b>CHARGE</b>. Dodge!<br>🍭 2 candy cane hits beats one.</div>
      <div class="card"><h3>The Sack Man</h3>Lives in the <b>chimney</b>. Fire turns <b style="color:#69f0ae">GREEN</b> = he's coming out.<br>Only moves when <b>nobody</b> is looking at him.<br>Grabbed? <b>Mash SPACE</b>. He fears Santa.</div>
      <div class="card"><h3>The Elves</h3>Horrified. Talk to them (<b>E</b>) for tips.<br>Calm down <b>naughty</b> ones before he takes them.<br>You can also <b>hit them (F)</b>. They drop coal.<br>...Santa will know.</div>
      <div class="card"><h3>Playing together (2–6)</h3>Same factory, same Santa.<br>Caught? A friend <b>holds E</b> next to you to <b>revive</b> you.<br>At <b>2 AM</b> the back door opens: everyone who gets out <b>wins</b>.<br><b>Enter</b> = chat.</div>
      <div class="card"><h3>Controls</h3><b>WASD</b> move · <b>Mouse</b> look<br><b>E / Left-click</b> use / talk / throw<br><b>F / Right-click</b> swing candy cane<br><b>Space</b> jump / break free · <b>Shift</b> sprint<br><b>Esc</b> pause · <b>T</b> 한국어 / English</div>`,
-`<div class="card"><h3>공장 바닥</h3>🔥 불이 기계를 돌린다.<br>🎁 선물 → <b>선물 투입구</b><br>⚫ 석탄 → <b>나쁜 아이 자루</b> 또는 <b>벽난로</b><br>🧸 장난감 → <b>포장 테이블</b><br>🔴 장식 → <b>트리</b><br>바닥에 20개가 쌓이면 = 파묻힘.</div>
+`<div class="card"><h3>공장 바닥</h3>🔥 불이 기계를 돌린다.<br>🎁 선물 → <b>선물 투입구</b><br>⚫ 석탄 → <b>나쁜 아이 자루</b> 또는 <b>벽난로</b><br>🧸 장난감 → <b>포장 테이블</b><br>🔴 장식 → <b>트리</b><br>바닥에 30개가 쌓이면 = 파묻힘.</div>
      <div class="card"><h3>산타</h3>불이 약할수록 = 산타가 더 미쳐 간다.<br>불이 꺼지면 = <b>어둠</b>, 그가 너를 사냥한다.<br>🍪 쿠키를 던져 주의를 돌려라 (1분에 1개).<br>사탕 지팡이는 산타에게 소용없다.</div>
      <div class="card"><h3>순록</h3>벽난로와 창문에서 튀어나온다.<br><b>두 번 맞으면 끝.</b> 🔔 방울 소리 = 곧 온다.<br>고개 숙이고 발 구르기 = <b>돌진</b>. 피해!<br>🍭 사탕 지팡이 두 대면 물리친다.</div>
      <div class="card"><h3>자루 사나이</h3><b>굴뚝</b>에 산다. 불이 <b style="color:#69f0ae">초록색</b> = 나온다.<br><b>아무도</b> 보고 있지 않을 때만 움직인다.<br>잡히면? <b>스페이스 연타</b>. 산타를 무서워한다.</div>
@@ -3517,20 +3552,21 @@ function showPlaySetup() {
   menu = "play";
   overlayFn = () => {
     const keepName = ($("mName") && $("mName").value) || savedName();
-    const keepCode = ($("mCode") && $("mCode").value) || "";
-    const dis = HAS_SERVER ? "" : "disabled";
+    const keepCode = ($("mCode") && $("mCode").value) || prefillCode;
+    const dis = MP_OK() ? "" : "disabled";
     menuShow(`
       <h1>${K("Play", "플레이")}</h1>
       <div class="label">${K("YOUR NAME", "이름")}</div>
       <input id="mName" maxlength="14" autocomplete="off" placeholder="${K("your name", "이름")}" value="${esc(keepName)}">
       <div class="label">${K("HOW MANY PLAYERS?", "몇 명이서 할까?")}</div>
       <div class="numrow">${[1, 2, 3, 4, 5, 6].map(n => `<button class="num" data-n="${n}" ${n > 1 ? dis : ""}>${n}</button>`).join("")}</div>
-      <div class="hint">${K("1 = play alone.  2–6 = make a party and get a 4-digit PARTY CODE to give your friends.", "1 = 혼자 하기.  2–6 = 파티를 만들고 친구에게 줄 4자리 파티 번호를 받아.")}</div>
+      <div class="hint">${K("1 = play alone.  2–6 = make a party, then send your friends the invite link (or the 4-digit code).", "1 = 혼자 하기.  2–6 = 파티를 만든 뒤 친구에게 초대 링크(또는 4자리 번호)를 보내.")}</div>
       <div class="or">${K("— OR JOIN A FRIEND'S PARTY —", "— 또는 친구의 파티에 들어가기 —")}</div>
       <div class="joinrow"><input id="mCode" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="${K("PARTY CODE", "파티 번호")}" value="${esc(keepCode)}" ${dis}><button id="mJoin" class="big" ${dis}>${K("JOIN", "들어가기")}</button></div>
       <div id="mErr" class="err"></div>
       <button id="mBack" class="ghost">${K("← BACK", "← 뒤로")}</button>`, () => {
-        setErr(HAS_SERVER ? menuErr : K("Multiplayer needs the game server: run  node server.js  on a computer and open the address it shows. Solo (1) works anywhere.", "멀티플레이는 게임 서버가 필요해: 컴퓨터에서 node server.js 를 실행하고 나온 주소를 열어. 혼자 하기(1)는 어디서나 돼."));
+        setErr(MP_OK() ? menuErr : K("Multiplayer needs the internet (the connection helper didn't load). Solo (1) works anywhere.", "멀티플레이는 인터넷이 필요해 (연결 도구를 불러오지 못했다). 혼자 하기(1)는 어디서나 돼."));
+        if (prefillCode && MP_OK()) { setTimeout(() => { const n = $("mName"); if (n) n.focus(); }, 50); }
         document.querySelectorAll("#overlay .num").forEach(b => { b.onclick = () => chooseSize(Number(b.dataset.n)); });
         $("mJoin").onclick = joinByCode;
         $("mCode").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); });
@@ -3545,7 +3581,7 @@ function chooseSize(n) {
   const name = readName();
   menuErr = "";
   if (n === 1) {                                              // alone: no server needed
-    if (net.ws) { const w = net.ws; net.ws = null; net.on = false; net.host = false; try { w.close(); } catch (e) {} }
+    if (net.ws) { const w = net.ws; net.ws = null; net.on = false; net.host = false; try { w.onclose = null; w.close(); } catch (e) {} }
     startGame(); return;
   }
   setErr(K("Connecting…", "연결 중…"));
@@ -3562,6 +3598,7 @@ const ERR_TEXT = {
   full: ["That party is full.", "그 파티는 가득 찼다."],
   size: ["Pick 2 to 6 players.", "2~6명을 골라."],
   busy: ["The server is busy. Try again in a moment.", "서버가 바쁘다. 잠시 뒤에 다시 해 봐."],
+  net: ["Couldn't connect. Check your internet (some school networks block this) and try again.", "연결할 수 없다. 인터넷을 확인하고 다시 해 봐 (학교 네트워크는 막을 수도 있다)."],
 };
 
 // ---------- 3. the party lobby ----------
@@ -3584,46 +3621,180 @@ function showLobby() {
       action = `<button id="mStart" class="big" ${n < 2 ? "disabled" : ""}>${label}</button>`;
     } else if (net.started) action = `<button id="mStart" class="big">${K("▶ JOIN IN", "▶ 참가하기")}</button><div class="hint">${esc(peerName(net.hostId))}${K(" already started!", "님이 이미 시작했다!")}</div>`;
     else action = `<div class="hint">${K("⏳ Waiting for ", "⏳ 기다리는 중: ")}${esc(peerName(net.hostId))}${K(" to start…", "님이 시작하기를…")}</div>`;
-    const addr = (net.lan && net.lan[0]) || location.host;
+    const local = !/^https?:$/.test(location.protocol) || /^(localhost|127\.|\[::1\])/.test(location.hostname);   // a link to "localhost" would only work on this computer
+    const base = (net.lan && net.lan[0]) ? "http://" + net.lan[0] + "/" : local ? PUBLIC_URL : location.origin + location.pathname;
+    const link = base ? base + "?party=" + net.code : "";
     menuShow(`
       <h1>${K("Party", "파티")}</h1>
       <div class="label">${K("PARTY CODE", "파티 번호")}</div>
       <div class="code">${esc(net.code)}</div>
-      ${net.host ? `<div class="hint">${K("Friends: open", "친구들은 이 주소를 열어:")} <b>http://${esc(addr)}</b><br>${K("then PLAY → type this code in JOIN", "그다음 플레이 → 들어가기에 이 번호 입력")}</div>` : ""}
+      ${net.host ? (link ? `<div class="hint">${K("Send your friends this link — it fills in the code for them:", "친구에게 이 링크를 보내 — 번호가 자동으로 들어가:")}<br><b id="mLink">${esc(link)}</b></div><button id="mCopy" class="ghost">${K("📋 COPY INVITE LINK", "📋 초대 링크 복사")}</button>` : `<div class="hint">${K("Friends: open the game, press PLAY, and type this code in JOIN.", "친구들: 게임을 열고 플레이 → 들어가기에 이 번호를 입력.")}</div>`) : ""}
       <div class="slots">${slots.join("")}</div>
       ${action}
       <button id="mLeave" class="ghost">${K("← LEAVE PARTY", "← 파티 나가기")}</button>`, () => {
         const s = $("mStart");
         if (s) s.onclick = () => { if (net.host) { net.started = true; net.send({ t: "start" }); } startGame(); };
-        $("mLeave").onclick = () => location.reload();
+        $("mLeave").onclick = () => { location.href = location.pathname; };
+        const cp = $("mCopy");
+        if (cp) cp.onclick = () => {
+          const done = () => { cp.textContent = K("✔ COPIED!", "✔ 복사됨!"); setTimeout(() => { if ($("mCopy")) $("mCopy").textContent = K("📋 COPY INVITE LINK", "📋 초대 링크 복사"); }, 1800); };
+          const old = () => {   // works on plain http pages too
+            const ta = document.createElement("textarea"); ta.value = link; ta.style.cssText = "position:fixed;left:-999px;top:0";
+            document.body.appendChild(ta); ta.select(); let ok = false;
+            try { ok = document.execCommand("copy"); } catch (e) {}
+            ta.remove(); if (ok) done(); else { const r = document.createRange(); r.selectNodeContents($("mLink")); getSelection().removeAllRanges(); getSelection().addRange(r); cp.textContent = K("Press Ctrl+C", "Ctrl+C 를 눌러"); }
+          };
+          if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(link).then(done, old); else old();
+        };
       });
   };
   overlayFn();
 }
 
 // ---------- connecting ----------
-function mpOpen(then, name) {
-  net.name = name;
-  if (net.ws && net.ws.readyState === 1) { then(); return; }
-  let ws;
-  try { ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host); }
-  catch (e) { setErr(K("Can't reach the server.", "서버에 연결할 수 없다.")); return; }
-  net.ws = ws;
-  let opened = false;
-  ws.onopen = () => { opened = true; then(); };   // we only count as online once we are IN a party (see welcome)
+// Two ways to connect, same messages either way:
+//  - node server.js  -> a WebSocket to that server (LAN play)
+//  - otherwise       -> PeerJS: the HOST's browser plays the server's part (rooms, relaying)
+function wireSocket(ws, viaServer) {
+  let opened = !viaServer;
+  ws.onopen = () => { opened = true; if (ws.then) ws.then(); };   // we only count as online once we are IN a party (see welcome)
   ws.onclose = () => {
-    if (!opened) { net.on = false; setErr(K("Can't reach the server. Is  node server.js  running?", "서버에 연결할 수 없다.  node server.js  가 실행 중이야?")); return; }
+    if (net.ws !== ws) return;
+    if (!opened) {   // no game server here -> go browser-to-browser instead
+      net.ws = null; net.on = false;
+      if (typeof Peer !== "undefined") { net.ws = makeP2PSocket(); wireSocket(net.ws, false); net.ws.then = ws.then; setTimeout(() => net.ws && net.ws.then && net.ws.then(), 0); }
+      else setErr(K("Can't reach the server.", "서버에 연결할 수 없다."));
+      return;
+    }
     if (net.on) {
       net.on = false; net.host = false;
-      mpLog(K("⚠ Lost connection to the server.", "⚠ 서버와 연결이 끊겼다."), "#ff5252");
-      if (menu === "lobby") { menuErr = K("Lost connection to the server.", "서버와 연결이 끊겼다."); showPlaySetup(); }
-    }
+      mpLog(K("⚠ Lost connection.", "⚠ 연결이 끊겼다."), "#ff5252");
+      if (menu === "lobby") { menuErr = K("Lost connection to the party.", "파티와 연결이 끊겼다."); showPlaySetup(); }
+      else if (state === "play" || state === "dead") { try { document.exitPointerLock(); } catch (e) {} showOverlay(K("Connection lost", "연결이 끊겼다"), K("The host left or the connection dropped.<br>The party is over.", "호스트가 나갔거나 연결이 끊겼다.<br>파티가 끝났다."), K("⌂ MAIN MENU", "⌂ 메인 메뉴"), () => { location.href = location.pathname; }); }
+    } else if (menu === "play" && $("mErr") && /^(Connecting|연결 중)/.test($("mErr").textContent)) setErr(K("Couldn't connect. Try again.", "연결할 수 없다. 다시 해 봐."));
   };
   ws.onmessage = ev => {
     let m; try { m = JSON.parse(ev.data); } catch (err) { return; }
     mpCommon(m);
     if (net.onMsg) net.onMsg(m);
   };
+}
+function mpOpen(then, name) {
+  net.name = name;
+  if (net.ws && net.ws.readyState === 1) { then(); return; }
+  if (net.ws) { try { net.ws.close(); } catch (e) {} net.ws = null; }
+  if (typeof Peer !== "undefined") {   // browser-to-browser: the party code works no matter where each player opened the game
+    const p = makeP2PSocket(); net.ws = p; wireSocket(p, false); p.then = then; then(); return;
+  }
+  if (!HAS_SERVER) { setErr(K("Multiplayer needs the internet.", "멀티플레이는 인터넷이 필요해.")); return; }
+  let ws;
+  try { ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host); }
+  catch (e) { setErr(K("Can't reach the server.", "서버에 연결할 수 없다.")); return; }
+  net.ws = ws; ws.then = then; wireSocket(ws, true);
+}
+
+// ---------- browser-to-browser "server" (PeerJS) ----------
+function makeP2PSocket() {
+  const PFX = "reindeer-night-", ws = { readyState: 1, onmessage: null, onclose: null, onopen: null, then: null };
+  let peer = null, role = "", conn = null, room = null, nextId = 2, closed = false;
+  const emit = m => { const s = JSON.stringify(m); setTimeout(() => { if (!closed && ws.onmessage) ws.onmessage({ data: s }); }, 0); };
+  const finish = () => { if (closed) return; closed = true; ws.readyState = 3; try { peer && peer.destroy(); } catch (e) {} if (ws.onclose) ws.onclose(); };
+  const deliver = (id, m) => {
+    if (id === 1) { emit(m); return; }
+    const mem = room.members.get(id);
+    if (mem && mem.conn.open) { try { mem.conn.send(m); } catch (e) {} }
+  };
+  const roster = () => [...room.members].map(([id, mem]) => ({ id, name: mem.name }));
+  const lobby = () => { const m = { t: "lobby", code: room.code, size: room.size, host: 1, started: room.started, players: roster() }; room.members.forEach((_, id) => deliver(id, m)); };
+  const fromHost = m => {   // a message from the host's own game: same rules as server.js
+    m.from = 1;
+    if (m.t === "start") room.started = true;
+    if (m.t === "over" || m.t === "win") room.started = false;
+    if (m.to) { if (room.members.has(m.to)) deliver(m.to, m); return; }
+    room.members.forEach((_, id) => { if (id !== 1) deliver(id, m); });
+  };
+  const fromFriend = (id, m) => {
+    m.from = id;
+    if (m.t === "start" && id !== 1) return;   // only the host can start
+    if (m.t === "over" || m.t === "win") room.started = false;
+    if (m.to) { if (room.members.has(m.to) && m.to !== id) deliver(m.to, m); return; }
+    room.members.forEach((_, mid) => { if (mid !== id) deliver(mid, m); });
+  };
+  const hostStart = (name, size, tries) => {
+    const code = String(1000 + Math.floor(Math.random() * 9000));
+    const pr = new Peer(PFX + code);
+    peer = pr;
+    pr.on("open", () => {
+      room = { code, size, started: false, members: new Map([[1, { name }]]) };
+      role = "host";
+      emit({ t: "welcome", id: 1, host: 1, code, size, lan: [] }); lobby();
+    });
+    pr.on("error", e => {
+      if (!room && e.type === "unavailable-id" && tries < 12) { try { pr.destroy(); } catch (x) {} hostStart(name, size, tries + 1); return; }
+      if (!room) { emit({ t: "err", why: "net" }); finish(); }
+    });
+    pr.on("disconnected", () => { try { if (!pr.destroyed) pr.reconnect(); } catch (e) {} });   // lost the broker only: players already connected keep playing
+    pr.on("connection", c => {
+      let id = 0;
+      c.on("data", m => {
+        if (!m || typeof m !== "object" || typeof m.t !== "string") return;
+        if (!id) {
+          if (m.t !== "join" || !room) return;
+          if (room.members.size >= room.size) { try { c.send({ t: "err", why: "full" }); } catch (e) {} setTimeout(() => { try { c.close(); } catch (e) {} }, 500); return; }
+          id = nextId++;
+          const nm = cleanName(m.name) || "Elf " + id;
+          room.members.set(id, { name: nm, conn: c });
+          try { c.send({ t: "welcome", id, host: 1, code: room.code, size: room.size, lan: [] }); } catch (e) {}
+          lobby(); return;
+        }
+        fromFriend(id, m);
+      });
+      const gone = () => {
+        if (!id || !room || !room.members.has(id)) return;
+        room.members.delete(id);
+        room.members.forEach((_, mid) => deliver(mid, { t: "left", id }));
+        lobby();
+        id = 0;
+      };
+      c.on("close", gone); c.on("error", gone);
+    });
+  };
+  const joinStart = (name, code) => {
+    const pr = new Peer();
+    peer = pr;
+    let welcomed = false;
+    const fail = why => { if (welcomed || closed) return; emit({ t: "err", why }); setTimeout(finish, 50); };
+    pr.on("error", e => { if (e.type === "peer-unavailable") fail("nocode"); else if (!welcomed) fail("net"); });
+    pr.on("open", () => {
+      conn = pr.connect(PFX + code, { serialization: "json", reliable: true });
+      const to = setTimeout(() => fail("net"), 15000);
+      conn.on("open", () => { clearTimeout(to); conn.send({ t: "join", name }); });
+      conn.on("data", m => {
+        if (!m || typeof m !== "object") return;
+        if (m.t === "welcome") welcomed = true;
+        if (m.t === "err") { fail(m.why); return; }
+        emit(m);
+      });
+      conn.on("close", () => { clearTimeout(to); if (!welcomed) fail("nocode"); else finish(); });
+      conn.on("error", () => { if (welcomed) finish(); else fail("net"); });
+    });
+  };
+  ws.send = str => {
+    let m; try { m = JSON.parse(str); } catch (e) { return; }
+    if (closed) return;
+    if (!role && !peer) {
+      if (m.t === "create") {
+        const size = Math.floor(Number(m.size));
+        if (!(size >= 2 && size <= 6)) { emit({ t: "err", why: "size" }); return; }
+        role = "pending"; hostStart(cleanName(m.name) || "Elf", size, 0);
+      } else if (m.t === "join") { role = "friend"; joinStart(cleanName(m.name) || "Elf", String(m.code || "").trim()); }
+      return;
+    }
+    if (role === "host") fromHost(m);
+    else if (role === "friend" && conn && conn.open) { try { conn.send(m); } catch (e) {} }
+  };
+  ws.close = () => finish();
+  return ws;
 }
 
 function mpCommon(m) {   // messages that work the same in both chapters
@@ -4149,6 +4320,7 @@ resetGame();
 camera.position.set(0, EYE, 8);
 initLang();
 showTitle();
+if (prefillCode.length === 4 && MP_OK()) showPlaySetup();
 loop();
 </script>
 
